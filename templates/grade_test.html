@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <title>نمره‌دهی به آزمون</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="form-container">
+        <h2>نمره‌دهی به آزمون (شناسه: {{ test_id }})</h2>
+
+        {% if answers %}
+            {% for answer in answers %}
+                <div class="course-card" style="border:1px solid #ccc; padding:15px; margin-bottom:20px;">
+                    <p><strong>دانشجو:</strong> 
+                        {{ users | selectattr('user_id', 'equalto', answer.user_id) | map(attribute='name') | list | first or 'نامشخص' }}
+                    </p>
+                    <form method="POST">
+                        <input type="hidden" name="user_id" value="{{ answer.user_id }}">
+                        <input type="hidden" name="test_id" value="{{ answer.test_id }}">
+                        <input type="hidden" name="course_id" value="{{ answer.course_id }}">
+
+                        {% for q_num, text in answer.answers.items() %}
+                            <label>پاسخ سؤال {{ loop.index }}:</label><br>
+                            <textarea rows="3" readonly style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">{{ text }}</textarea><br><br>
+                        {% endfor %}
+
+                        <label>نمره:</label><br>
+                        <input type="number" name="score" step="0.01" min="0" max="20" required
+                               value="{{ (grades | selectattr('user_id', 'equalto', answer.user_id) 
+                                      | selectattr('test_id', 'equalto', test_id) 
+                                      | map(attribute='score') | list | first) or '' }}">
+                        <br><br>
+                        <button type="submit" class="btn-add-admin">ثبت نمره</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>پاسخی برای این آزمون ثبت نشده است.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

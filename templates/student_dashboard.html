@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <title>داشبورد دانشجو</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        table.schedule { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        table.schedule td, table.schedule th { border: 1px solid #ccc; padding: 10px; text-align: center; vertical-align: top; }
+        .course-card { border: 1px solid #ccc; padding: 15px; margin: 10px 0; border-radius: 8px; background-color: #f9f9f9; }
+        .btn { padding: 5px 10px; margin-top: 5px; }
+        .btn-danger { background-color: #e74c3c; color: white; }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <h2>   سلام   {{ user.name }}  عزیز </h2>
+    <h3>اینجا برنامه هفتگی شما نمایش داده می‌شود. در این بخش می‌توانید دوره‌های موردنظر خود را اخذ یا در صورت نیاز حذف کنید.</h3>
+   
+    {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      {% if session['role'] == 'student' and (category != 'admin' or not category) %}
+        <div class="flash {{ category or 'info' }}">{{ message }}</div>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+    <table class="schedule">
+      <thead>
+          <tr>
+              <th>بازه زمانی / روز</th>
+              <th>شنبه</th>
+              <th>یکشنبه</th>
+              <th>دوشنبه</th>
+              <th>سه‌شنبه</th>
+              <th>چهارشنبه</th>
+          </tr>
+      </thead>
+      <tbody>
+          {% set time_slots = [
+              ('08:00', '10:00'),
+              ('10:00', '12:00'),
+              ('12:00', '14:00'),
+              ('14:00', '16:00'),
+              ('16:00', '18:00'),
+              ('18:00', '20:00')
+          ] %}
+          {% for slot_start, slot_end in time_slots %}
+          <tr>
+              <td>{{ slot_start }} - {{ slot_end }}</td>
+              {% for day in ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه'] %}
+              <td>
+                  {% for course in courses %}
+                      {% if course.course_id in user.courses and course.day == day %}
+                          {% if course.time >= slot_start and course.time < slot_end %}
+                              {{ course.title }}
+                          {% endif %}
+                      {% endif %}
+                  {% endfor %}
+              </td>
+              {% endfor %}
+          </tr>
+          {% endfor %}
+      </tbody>
+  </table>
+  <h3>دوره‌های ثبت‌نام‌شده:</h3>
+  {% for course in courses if course.course_id in user.courses %}
+  <div class="course-card">
+      <h4>{{ course.title }}</h4>
+      <p><strong>استاد:</strong> {{ course.teacher }}</p>
+      <p><strong>زمان:</strong> {{ course.day }} {{ course.time }}</p>
+  
+      {% if course.content %}
+          <p><strong>جزوه:</strong> 
+              <a href="{{ url_for('static', filename='uploads/' + course.content) }}" target="_blank">
+                  📄 مشاهده محتوا
+              </a>
+          </p>
+      {% else %}
+          <p style="color: gray;">فاقد محتوای پیوست‌شده</p>
+      {% endif %}
+  
+      {% set test = tests | selectattr('course_id', 'equalto', course.course_id) | list | first %}
+      {% if test %}
+          {% set has_answer = answers | selectattr('test_id', 'equalto', test.test_id) | selectattr('user_id', 'equalto', user.user_id) | list | length > 0 %}
+          {% set grade = grades 
+              | selectattr('test_id', 'equalto', test.test_id) 
+              | selectattr('user_id', 'equalto', user.user_id) 
+              | list | first 
+          %}
+  
+          {% if has_answer %}
+              {% if grade %}
+                  <p><strong>نمره آزمون:</strong> {{ grade.score }}</p>
+              {% else %}
+                  <p style="color: orange;">پاسخ داده‌اید. نمره هنوز ثبت نشده.</p>
+              {% endif %}
+          {% else %}
+              <a href="{{ url_for('take_test', test_id=test.test_id) }}" class="btn">پاسخ به آزمون</a>
+          {% endif %}
+      {% else %}
+          <p style="color: gray;">آزمونی برای این درس ثبت نشده است.</p>
+      {% endif %}
+  
+      <form method="GET" action="{{ url_for('unregister_course_route', course_id=course.course_id) }}">
+          <button type="submit" class="btn-danger">حذف</button>
+      </form>
+  </div>
+  {% endfor %}
+    <h3>دوره‌های قابل اخذ:</h3>
+<h3><p style="font-size:0.85em; color:#555;">توجه: شما نمی‌توانید دو درس در یک بازه زمانی مشابه اخذ کنید.</p></h3>
+{% for course in courses if course.course_id not in user.courses and course.course_id not in pending_courses|map(attribute='course_id') %}
+    {% set conflict = false %}
+    {% for c in courses if c.course_id in user.courses or c.course_id in pending_courses|map(attribute='course_id') %}
+        {% if c.day == course.day and c.time == course.time %}
+            {% set conflict = true %}
+        {% endif %}
+    {% endfor %}
+    <div class="course-card">
+        <h4>{{ course.title }}</h4>
+        <p><strong>استاد:</strong> {{ course.teacher }}</p>
+        <p><strong>زمان:</strong> {{ course.day }} {{ course.time }}</p>
+        <p><strong>ظرفیت:</strong> {{ course.capacity - course.students|length }}</p>
+        {% if conflict %}
+            <p style="color: red;">تداخل زمانی با کلاس دیگر</p>
+        {% else %}
+            <form method="POST" action="{{ url_for('register_course_route', course_id=course.course_id) }}">
+                <button type="submit" class="btn">اخذ</button>
+            </form>
+        {% endif %}
+    </div>
+{% endfor %}  
+</div>
+<h2>دروس در انتظار پرداخت</h2>
+<table>
+  <tr><th>نام درس</th><th>روز</th><th>ساعت</th><th>اقدامات</th></tr>
+  {% for course in pending_courses %}
+  <tr>
+    <td>{{ course.title }}</td>
+    <td>{{ course.day }}</td>
+    <td>{{ course.time }}</td>
+    <td>
+      <form action="{{ url_for('checkout', course_id=course.course_id) }}" method="get" style="display:inline;">
+        <button type="submit">پرداخت</button>
+      </form>
+      <form action="{{ url_for('remove_pending_course') }}" method="post" style="display:inline;">
+        <input type="hidden" name="course_id" value="{{ course.course_id }}">
+        <button type="submit">حذف</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</body>
+</html>

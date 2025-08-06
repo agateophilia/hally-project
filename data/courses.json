@@ -1,0 +1,61 @@
+[
+    {
+        "course_id": "100",
+        "title": "ساختمان داده",
+        "capacity": 15,
+        "teacher": "کاظمی",
+        "day": "یکشنبه",
+        "time": "12:00-14:00",
+        "content": " ",
+        "quiz": [],
+        "students": [
+            
+        ]
+    },
+    {
+        "course_id": "101",
+        "title": "پایتون مقدماتی",
+        "capacity": 15,
+        "teacher": "نورانی",
+        "day": "شنبه",
+        "time": "08:00-10:00",
+        "content": " ",
+        "quiz": [],
+        "students": [
+           
+        ]
+    },
+    {
+        "course_id": "102",
+        "title": "ریاضیات",
+        "capacity": 15,
+        "teacher": "عزیزپور",
+        "day": "دوشنبه",
+        "time": "16:00-18:00",
+        "content": "",
+        "quiz": [],
+        "students": []
+    },
+    {
+        "course_id": "103",
+        "title": "برنامه نویسی پیشرفته",
+        "capacity": 15,
+        "teacher": "طباطبایی",
+        "day": "چهارشنبه",
+        "time": "10:00-12:00",
+        "content": "",
+        "quiz": [],
+        "students": []
+    },
+    {
+        "course_id": "105",
+        "title": "الگوریتم",
+        "capacity": 15,
+        "teacher": "کتابچی",
+        "day": "سه شنبه",
+        "time": "14:00-16:00",
+        "content": "",
+        "quiz": [],
+        "students": []
+    }
+]

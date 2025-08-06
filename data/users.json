@@ -1,0 +1,71 @@
+[
+    {
+        "user_id": "admin",
+        "name": "admin",
+        "email": "admin@hally.ir",
+        "password": "admin123",
+        "role": "admin"
+    },
+    {
+        "user_id": "admin2",
+        "name": "hana",
+        "email": "hana@gmail.com",
+        "password": "123",
+        "role": "admin"
+    },
+
+    {
+        "user_id": "1",
+        "name": "lia",
+        "email": "liaheiran2006@gmail.com",
+        "password": "1322006",
+        "role": "student",
+        "courses": [
+            "102",
+            "101"
+        ],
+        "pending_courses": []
+    },
+    {
+        "user_id": "2",
+        "name": "fateme",
+        "email": "kuhik@gmail.com",
+        "password": "12345",
+        "role": "student",
+        "courses": [
+            "103"
+        ],
+        "pending_courses": []
+    },
+    {
+        "user_id": "3",
+        "name": "ali",
+        "email": "grwr2@HLR.IO",
+        "password": "123",
+        "role": "student",
+        "courses": []
+    },
+    {
+        "user_id": "4",
+        "name": "sahel",
+        "email": "df@wd.lol",
+        "password": "123",
+        "role": "student",
+        "courses": []
+    },
+    {
+        "user_id": "5",
+        "name": "nilo",
+        "email": "dcs@fvd.oi",
+        "password": "123",
+        "role": "student",
+        "courses": [
+            "101",
+            "100"
+        ],
+        "pending_courses": [
+            "102"
+        ]
+    }
+   
+]

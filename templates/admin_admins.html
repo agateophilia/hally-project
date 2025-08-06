@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fa">
+
+<style>
+    body {
+        font-family: "Vazirmatn", Tahoma, sans-serif;
+        background-color: #f0f2f5;
+        display: flex;
+        justify-content: center;
+        padding: 50px;
+    }
+    
+    .container {
+        background-color: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        width: 800px;
+    }
+    
+    h1, h2 {
+        text-align: center;
+        color: #333;
+    }
+    
+    form {
+        margin-top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+    }
+    
+    input[type="submit"], button {
+        padding: 10px;
+        border: none;
+        background-color: #0066cc;
+        color: white;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    
+    input[type="submit"]:hover,
+    button:hover {
+        background-color: #004999;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 25px;
+    }
+    
+    th, td {
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+        text-align: center;
+    }
+    
+    .flash {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 6px;
+    }
+    
+    .success { background-color: #d4edda; color: #155724; }
+    .error   { background-color: #f8d7da; color: #721c24; }</style>
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <title>مدیریت ادمین‌ها</title>
+    
+      
+
+</head>
+<body>
+    <div class="container">
+        <h1>مدیریت ادمین‌ها</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            {% if session['role'] == 'admin' and (category == 'admin' or not error) %}
+              <div class="flash {{ category or 'info' }}">{{ message }}</div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+        <h2>افزودن ادمین جدید</h2>
+        <form method="POST" action="{{ url_for('add_admin') }}">
+            <input type="text" name="name" placeholder="نام کامل" required>
+            <input type="email" name="email" placeholder="ایمیل" required>
+            <input type="password" name="password" placeholder="رمز عبور" required>
+            <input type="submit" value="افزودن">
+        </form>
+
+        <h2 style="margin-top: 40px;">لیست ادمین‌ها</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>نام</th>
+                    <th>ایمیل</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in admins %}
+                    <tr>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('remove_admin') }}">
+                                <input type="hidden" name="user_id" value="{{ user.user_id }}">
+                                <button type="submit">حذف</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="3">ادمینی یافت نشد.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

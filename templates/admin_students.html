@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <title>مدیریت دانشجویان</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: sans-serif;
+            direction: rtl;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background-color: #ffffff;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            margin-bottom: 15px;
+            color: #343a40;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table, th, td {
+            border: 1px solid #dee2e6;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f1f1f1;
+        }
+
+        form label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        form input, form select, form button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-add-student {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧑‍🎓 مدیریت دانشجویان</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            {% if session['role'] == 'admin' and (category == 'admin' or error) %}
+              <div class="flash {{ category or 'info' }}">{{ message }}</div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+        <!-- لیست دانشجویان -->
+        <div class="section">
+            <h2>📋 لیست دانشجویان</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>شناسه</th>
+                        <th>نام</th>
+                        <th>ایمیل</th>
+                        <th>دوره‌ها</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.courses | join(', ') if student.courses else '---' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ثبت‌نام در کلاس -->
+        <div class="section">
+            <h2>➕ ثبت‌نام دانشجو در کلاس</h2>
+            <form method="POST" action="{{ url_for('enroll_student') }}">
+                <label>ایمیل دانشجو:</label>
+                <input type="email" name="student_email" required>
+                <label>کد کلاس:</label>
+                <select name="course_id" required>
+                    {% for course in courses %}
+                        <option value="{{ course.course_id }}">{{ course.title }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">ثبت‌نام</button>
+            </form>
+        </div>
+
+        <!-- حذف دانشجو از کلاس -->
+        <div class="section">
+            <h2>❌ حذف دانشجو از کلاس</h2>
+            <form method="POST" action="{{ url_for('remove_student') }}">
+                <label>ایمیل دانشجو:</label>
+                <input type="email" name="student_email" required>
+                <label>کد کلاس:</label>
+                <select name="course_id" required>
+                    {% for course in courses %}
+                        <option value="{{ course.course_id }}">{{ course.title }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-danger">حذف</button>
+            </form>
+        </div>
+
+        <!-- افزودن دانشجو -->
+        <div class="section">
+            <h2>➕ افزودن دانشجوی جدید</h2>
+            <form method="POST" action="{{ url_for('admin_add_student') }}">
+                <label>نام کامل:</label>
+                <input type="text" name="name" required>
+                <label>ایمیل:</label>
+                <input type="email" name="email" required>
+                <label>رمز عبور:</label>
+                <input type="password" name="password" required>
+                <button type="submit" class="btn-add-student">ثبت دانشجو</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <title>آزمون {{ test.title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="form-container">
+        <h2>آزمون: {{ test.title }}</h2>
+
+        <form method="POST">
+            {% for q in test.questions %}
+                <label>سؤال {{ loop.index }}:{{q}}</label>
+                <textarea name="question_{{ loop.index0 }}" rows="4" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc;"></textarea><br><br>
+            {% endfor %}
+            <button type="submit" class="btn">ارسال پاسخ‌ها</button>
+        </form>
+    </div>
+</body>
+</html>

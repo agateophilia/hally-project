@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <title>افزودن آزمون</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="form-container">
+        <h2>افزودن آزمون جدید</h2>
+
+        <form method="POST">
+            <label>شناسه آزمون:</label>
+            <input type="text" name="test_id" required>
+
+            <label>نام آزمون:</label>
+            <input type="text" name="title" required>
+
+            <label>دوره مربوطه:</label>
+            <select name="course_id" required>
+                {% for course in courses %}
+                    <option value="{{ course.course_id }}">{{ course.title }}</option>
+                {% endfor %}
+            </select>
+
+            <label>سؤال‌ها:</label>
+            <div id="questions">
+                <input type="text" name="questions" placeholder="سؤال ۱" required>
+            </div>
+            <button type="button" class="btn" onclick="addQuestion()">+ سؤال جدید</button>
+
+            <br><br>
+            <button type="submit" class="btn-add-admin">افزودن آزمون</button>
+        </form>
+    </div>
+
+    <script>
+        function addQuestion() {
+            const container = document.getElementById('questions');
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.name = 'questions';
+            input.placeholder = 'سؤال جدید';
+            input.style.marginTop = '10px';
+            container.appendChild(input);
+        }
+    </script>
+</body>
+</html>

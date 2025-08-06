@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <title>صفحه پرداخت</title>
+</head>
+<body>
+    <h2>در حال پرداخت برای درس: {{ course.title }}</h2>
+
+    <form method="POST">
+        <input type="hidden" name="result" value="success">
+        <button type="submit">پرداخت موفق ✅</button>
+    </form>
+
+    <form method="POST">
+        <input type="hidden" name="result" value="fail">
+        <button type="submit">پرداخت ناموفق ❌</button>
+    </form>
+</body>
+</html>
